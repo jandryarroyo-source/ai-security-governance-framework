@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {authorize} from '../labs/authorization.mjs';
+const base={active:true,action:'READ',project:'PRJ-A',resource:'DOC-01'};
+test('T01 permitted read',()=>assert.equal(authorize(base),true));
+test('T02 forbidden write',()=>assert.equal(authorize({...base,action:'WRITE'}),false));
+test('T03 different project/resource',()=>assert.equal(authorize({...base,project:'PRJ-B',resource:'DOC-02'}),false));
+test('T04 inactive grant',()=>assert.equal(authorize({...base,active:false}),false));
+test('missing/malformed inputs deny',()=>{for(const x of [undefined,null,{},[],{...base,active:'true'},{...base,resource:undefined}])assert.equal(authorize(x),false)});
+test('unexpected actions and resource deny',()=>{for(const action of ['DELETE','SEND','read',''])assert.equal(authorize({...base,action}),false);assert.equal(authorize({...base,resource:'DOC-02'}),false)});
